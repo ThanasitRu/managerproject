@@ -232,6 +232,12 @@ input[type=range]{width:100%;accent-color:var(--primary)}
 @keyframes tin{from{transform:translateX(50px);opacity:0}to{transform:translateX(0);opacity:1}}
 @keyframes tout{to{transform:translateX(50px);opacity:0}}
 
+/* PAY STATUS BADGES */
+.ps-badge{font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;white-space:nowrap;display:inline-block}
+.ps-paid{background:#f0fdf4;color:var(--green)}
+.ps-unpaid{background:#fef2f2;color:var(--red)}
+.ps-pend{background:#fefce8;color:#b45309}
+
 /* EMPTY STATE */
 .empty{text-align:center;color:var(--light);font-size:12px;padding:18px 0}
 
@@ -279,11 +285,6 @@ input[type=range]{width:100%;accent-color:var(--primary)}
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>ตั้งค่า
     </div>
   </nav>
-  <div class="sb-foot">
-    <div class="crown">👑 แพ็กเกจ Enterprise</div>
-    <div class="exp">ใช้งานได้ถึง 31/12/2026</div>
-    <button>จัดการแพ็กเกจ</button>
-  </div>
 </aside>
 
 <!-- ═══════════ MAIN ═══════════ -->
@@ -354,7 +355,7 @@ input[type=range]{width:100%;accent-color:var(--primary)}
 <!-- INCOME MODAL -->
 <div class="mov" id="mIncome">
   <div class="modal">
-    <div class="mhd"><div class="mttl">📈 บันทึกรายรับ</div><button class="mcl" onclick="closeM('mIncome')">✕</button></div>
+    <div class="mhd"><div class="mttl" id="mIncomeTitle">📈 บันทึกรายรับ</div><button class="mcl" onclick="closeM('mIncome')">✕</button></div>
     <div class="fg">
       <div class="fgrp s2"><label>ประเภทรายรับ</label>
         <select id="inc-type"><option>ค่ามัดจำ</option><option>ค่าจองบ้าน</option><option>ค่าโอนกรรมสิทธิ์</option><option>ค่าธรรมเนียม</option><option>รายรับอื่นๆ</option></select>
@@ -363,10 +364,15 @@ input[type=range]{width:100%;accent-color:var(--primary)}
         <div class="pfx"><span>฿</span><input type="number" id="inc-amt" placeholder="0" min="0"></div>
       </div>
       <div class="fgrp"><label>วันที่รับเงิน</label><input type="date" id="inc-date"></div>
-      <div class="fgrp"><label>บ้านหมายเลข</label><input type="text" id="inc-house" placeholder="เช่น A01"></div>
+      <div class="fgrp"><label>บ้านหมายเลข</label>
+        <select id="inc-house">
+          <option value="">-- เลือกบ้าน --</option>
+        </select>
+      </div>
       <div class="fgrp"><label>ผู้ชำระเงิน</label><input type="text" id="inc-payer" placeholder="ชื่อลูกค้า"></div>
       <div class="fgrp s2"><label>หมายเหตุ</label><textarea id="inc-note" placeholder="รายละเอียดเพิ่มเติม..."></textarea></div>
     </div>
+    <input type="hidden" id="inc-edit-idx" value="">
     <div class="mft">
       <button class="btn-cl" onclick="closeM('mIncome')">ยกเลิก</button>
       <button class="btn-sv" onclick="saveIncome()">💾 บันทึกรายรับ</button>
@@ -376,12 +382,20 @@ input[type=range]{width:100%;accent-color:var(--primary)}
 
 <!-- EXPENSE MODAL -->
 <div class="mov" id="mExpense">
-  <div class="modal">
-    <div class="mhd"><div class="mttl">📉 บันทึกรายจ่าย</div><button class="mcl" onclick="closeM('mExpense')">✕</button></div>
+  <div class="modal wide">
+    <div class="mhd"><div class="mttl" id="mExpenseTitle">📉 บันทึกรายจ่าย</div><button class="mcl" onclick="closeM('mExpense')">✕</button></div>
     <div class="fg">
-      <div class="fgrp s2"><label>ประเภทรายจ่าย</label>
+      <div class="fgrp"><label>ประเภทรายจ่าย</label>
         <select id="exp-type"><option>วัสดุก่อสร้าง</option><option>ค่าแรงงาน</option><option>ค่าออกแบบ</option><option>ค่าสาธารณูปโภค</option><option>ค่าดำเนินการต่างๆ</option><option>ค่าที่ดิน</option>
 	<option>พัฒนาโครงการ</option><option>งานฐานราก</option><option>งานโครงสร้าง</option><option>งานหลังคา</option><option>งานก่ออิฐฉาบปูน</option><option>งานฝ้าเพดาน</option><option>งานพื้น</option><option>งานประตูหน้าต่าง</option><option>งานสี</option><option>งานไฟฟ้า</option><option>งานประปา</option><option>งานสุขภัณฑ์</option><option>งานครัว/Built-in</option><option>งานภายนอกบ้าน</option><option>การตลาดสื่อออนไลน์</option><option>ค่าที่ปรึกษา</option><option>ค่าใช้จ่ายสำนักงาน</option><option>ต้นทุนทางการเงิน</option><option>ค่าประเมินทรัพย์</option><option>อื่นๆ</option></select>
+      </div>
+      <div class="fgrp">
+        <label>สถานะชำระ</label>
+        <select id="exp-paystatus">
+          <option value="paid">✅ ชำระแล้ว</option>
+          <option value="unpaid">⏳ ค้างชำระ</option>
+          <option value="pending">🔄 รออนุมัติ</option>
+        </select>
       </div>
       <div class="fgrp"><label>จำนวนเงิน (บาท)</label>
         <div class="pfx"><span>฿</span><input type="number" id="exp-amt" placeholder="0" min="0"></div>
@@ -389,8 +403,13 @@ input[type=range]{width:100%;accent-color:var(--primary)}
       <div class="fgrp"><label>วันที่จ่าย</label><input type="date" id="exp-date"></div>
       <div class="fgrp"><label>ผู้รับเงิน / ผู้รับเหมา</label><input type="text" id="exp-vendor" placeholder="ชื่อบริษัท / บุคคล"></div>
       <div class="fgrp"><label>เลขใบเสร็จ / อ้างอิง</label><input type="text" id="exp-ref" placeholder="INV-XXXX"></div>
-      <div class="fgrp s2"><label>หมายเหตุ</label><textarea id="exp-note" placeholder="รายละเอียดเพิ่มเติม..."></textarea></div>
+      <div class="fgrp s2">
+        <label>รายการ <span style="color:var(--light);font-weight:400">— รายละเอียดสิ่งที่จ่าย</span></label>
+        <textarea id="exp-items" placeholder="เช่น&#10;- ปูน 50 ถุง × 120 บาท = 6,000 บาท&#10;- ทราย 5 คิว × 400 บาท = 2,000 บาท&#10;- เหล็กเส้น 20 เส้น × 180 บาท = 3,600 บาท" style="min-height:90px"></textarea>
+      </div>
+      <div class="fgrp s2"><label>หมายเหตุ</label><textarea id="exp-note" placeholder="ข้อมูลเพิ่มเติม เช่น เงื่อนไขการชำระ, งวดที่ชำระ..."></textarea></div>
     </div>
+    <input type="hidden" id="exp-edit-idx" value="">
     <div class="mft">
       <button class="btn-cl" onclick="closeM('mExpense')">ยกเลิก</button>
       <button class="btn-sv" onclick="saveExpense()">💾 บันทึกรายจ่าย</button>
@@ -473,16 +492,26 @@ input[type=range]{width:100%;accent-color:var(--primary)}
 <!-- INVESTOR MODAL -->
 <div class="mov" id="mInvestor">
   <div class="modal">
-    <div class="mhd"><div class="mttl">👤 เพิ่มนักลงทุน</div><button class="mcl" onclick="closeM('mInvestor')">✕</button></div>
+    <div class="mhd"><div class="mttl" id="mInvestorTitle">👤 เพิ่มนักลงทุน</div><button class="mcl" onclick="closeM('mInvestor')">✕</button></div>
     <div class="fg">
       <div class="fgrp"><label>ชื่อ-นามสกุล</label><input type="text" id="iv-name" placeholder="ชื่อนักลงทุน"></div>
       <div class="fgrp"><label>เบอร์โทร</label><input type="text" id="iv-phone" placeholder="08X-XXX-XXXX"></div>
       <div class="fgrp"><label>อีเมล</label><input type="text" id="iv-email" placeholder="email@example.com"></div>
-      <div class="fgrp"><label>มูลค่าที่ลงทุน (บาท)</label>
-        <div class="pfx"><span>฿</span><input type="number" id="iv-amt" placeholder="0"></div>
+      <div class="fgrp"><label>มูลค่าที่ลงทุน (บาท) <span style="color:var(--light);font-weight:400">— คำนวณ % อัตโนมัติ</span></label>
+        <div class="pfx"><span>฿</span><input type="number" id="iv-amt" placeholder="0" min="0" oninput="updateInvestorPreview()"></div>
+      </div>
+      <div class="fgrp" style="background:#f5f3ff;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:4px">
+        <div style="font-size:11px;font-weight:600;color:var(--primary)">สัดส่วนที่จะได้รับ (%)</div>
+        <div id="iv-share-display" style="font-size:22px;font-weight:700;color:var(--primary)">0.00%</div>
+        <div style="font-size:11px;color:var(--light)" id="iv-share-formula">= ฿0 ÷ ทุนรวม ฿0</div>
+      </div>
+      <div class="fgrp s2" style="background:#f0fdf4;border-radius:8px;padding:10px;grid-column:span 2">
+        <div style="font-size:11px;font-weight:600;color:var(--green);margin-bottom:8px">📊 ผลตอบแทนที่คาดการณ์ (อ้างอิงจากกำไรปัจจุบัน)</div>
+        <div id="iv-preview" style="font-size:12px;color:var(--mid)">กรอกมูลค่าที่ลงทุนเพื่อดูการคาดการณ์</div>
       </div>
       <div class="fgrp s2"><label>หมายเหตุ</label><textarea id="iv-note" placeholder="ข้อมูลเพิ่มเติม..."></textarea></div>
     </div>
+    <input type="hidden" id="iv-share" value="0">
     <input type="hidden" id="iv-edit-idx" value="">
     <div class="mft">
       <button class="btn-cl" onclick="closeM('mInvestor')">ยกเลิก</button>
@@ -514,13 +543,10 @@ input[type=range]{width:100%;accent-color:var(--primary)}
 <!-- KPI MODAL -->
 <div class="mov" id="mKPI">
   <div class="modal">
-    <div class="mhd"><div class="mttl">💰 แก้ไขข้อมูล KPI</div><button class="mcl" onclick="closeM('mKPI')">✕</button></div>
+    <div class="mhd"><div class="mttl">⚙️ แก้ไขข้อมูล KPI</div><button class="mcl" onclick="closeM('mKPI')">✕</button></div>
     <div class="fg">
-      <div class="fgrp s2"><label>มูลค่าโครงการทั้งหมด (บาท)</label>
-        <div class="pfx"><span>฿</span><input type="number" id="kpi-total" placeholder="30000000"></div>
-      </div>
       <div class="fgrp"><label>% เปลี่ยนแปลงจากเดือนที่แล้ว</label><input type="number" id="kpi-chg" step="0.1" placeholder="12.5"></div>
-      <div class="fgrp"><label>ยอดขายบ้าน (%)</label><input type="number" id="kpi-sales" step="0.1" placeholder="7.2"></div>
+      <div class="fgrp"><label>ยอดขายบ้าน (% คงที่)</label><input type="number" id="kpi-sales" step="0.1" placeholder="7.2"></div>
       <div class="fgrp s2"><label>คะแนนสุขภาพโครงการ (0–100): <span id="kpi-hl">92</span></label>
         <input type="range" id="kpi-health" min="0" max="100" value="92" oninput="document.getElementById('kpi-hl').textContent=this.value">
       </div>
@@ -534,12 +560,20 @@ input[type=range]{width:100%;accent-color:var(--primary)}
 
 <!-- RESET CONFIRM MODAL -->
 <div class="mov" id="mReset">
-  <div class="modal" style="max-width:380px">
+  <div class="modal" style="max-width:420px">
     <div class="mhd"><div class="mttl">⚠️ ล้างข้อมูลทั้งหมด</div><button class="mcl" onclick="closeM('mReset')">✕</button></div>
-    <p style="font-size:13px;color:var(--mid);line-height:1.6;margin-bottom:18px">คุณแน่ใจหรือไม่ว่าต้องการล้างข้อมูลทั้งหมดและเริ่มใหม่? การกระทำนี้ไม่สามารถยกเลิกได้</p>
+    <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:13px;color:#991b1b;line-height:1.6">
+      ⚠️ การดำเนินการนี้จะ<strong>ลบข้อมูลทั้งหมด</strong>อย่างถาวร รวมถึงรายรับ รายจ่าย บ้าน งาน นักลงทุน และกิจกรรมทั้งหมด ไม่สามารถกู้คืนได้หากไม่มี Backup
+    </div>
+    <div class="fgrp" style="margin-bottom:16px">
+      <label style="color:var(--red)">กรุณาใส่รหัสยืนยัน เพื่อดำเนินการต่อ</label>
+      <input type="password" id="reset-pin" placeholder="ใส่รหัส..." style="letter-spacing:4px;font-size:16px;text-align:center"
+        onkeydown="if(event.key==='Enter') confirmReset()">
+      <div id="reset-pin-err" style="font-size:12px;color:var(--red);margin-top:4px;display:none">❌ รหัสไม่ถูกต้อง กรุณาลองใหม่</div>
+    </div>
     <div class="mft">
-      <button class="btn-cl" onclick="closeM('mReset')">ยกเลิก</button>
-      <button class="btn-dng" onclick="resetAll()">🗑️ ล้างข้อมูล</button>
+      <button class="btn-cl" onclick="closeM('mReset');document.getElementById('reset-pin').value='';document.getElementById('reset-pin-err').style.display='none'">ยกเลิก</button>
+      <button class="btn-dng" onclick="confirmReset()">🗑️ ยืนยันล้างข้อมูล</button>
     </div>
   </div>
 </div>
@@ -559,9 +593,9 @@ function defaultState(){
       {type:'ค่างวด',amt:800000,date:'2026-06-01',house:'A01',payer:'คุณสมชาย',note:''},
     ],
     expense: [
-      {type:'วัสดุก่อสร้าง',amt:20000,date:'2026-05-20',vendor:'บ.วัสดุ จก.',ref:'INV-001',note:''},
-      {type:'ค่าแรงงาน',amt:15000,date:'2026-06-01',vendor:'ทีมช่าง A',ref:'INV-002',note:''},
-      {type:'ค่าสาธารณูปโภค',amt:10000,date:'2026-06-10',vendor:'การไฟฟ้า',ref:'',note:''},
+      {type:'วัสดุก่อสร้าง',paystatus:'paid',amt:20000,date:'2026-05-20',vendor:'บ.วัสดุ จก.',ref:'INV-001',items:'- ปูน 50 ถุง × 120 บาท = 6,000 บาท\n- ทราย 5 คิว × 400 บาท = 2,000 บาท\n- เหล็กเส้น 10 เส้น × 180 บาท = 1,800 บาท\n- อิฐมอญ 1,000 ก้อน × 4.20 บาท = 4,200 บาท\n- หิน ½ นิ้ว 3 คิว × 660 บาท = 1,980 บาท',note:''},
+      {type:'ค่าแรงงาน',paystatus:'paid',amt:15000,date:'2026-06-01',vendor:'ทีมช่าง A',ref:'INV-002',items:'- ค่าแรงวางเสา 5 ต้น × 1,500 บาท = 7,500 บาท\n- ค่าแรงเทปูน 2 วัน × 3,750 บาท = 7,500 บาท',note:'จ่ายรายสัปดาห์'},
+      {type:'ค่าสาธารณูปโภค',paystatus:'unpaid',amt:10000,date:'2026-06-10',vendor:'การไฟฟ้า',ref:'',items:'- ค่าไฟฟ้าเดือนพฤษภาคม = 6,200 บาท\n- ค่าประปาเดือนพฤษภาคม = 3,800 บาท',note:'ค้างชำระ รอรับใบแจ้งหนี้'},
     ],
     houses: [
       {id:'A01',type:'Type A',area:120,price:3500000,pct:90,status:'inprog',buyer:'คุณสมชาย',note:''},
@@ -622,13 +656,46 @@ function addNoti(msg, color='var(--primary)'){
 // ═══════════════════════════════
 //  MODALS
 // ═══════════════════════════════
+function populateHouseDropdown(elId, selectedVal){
+  const el=document.getElementById(elId);
+  if(!el) return;
+  el.innerHTML='<option value="">-- เลือกบ้าน (ทั้งหมดโครงการ) --</option>';
+  S.houses.forEach(h=>{
+    const stTxt={inprog:'กำลังสร้าง',pending:'รอเริ่ม',done:'สร้างเสร็จ',sold:'ขายแล้ว'}[h.status]||'';
+    const opt=document.createElement('option');
+    opt.value=h.id;
+    opt.textContent=`${h.id} – ${h.type}${h.buyer?' ('+h.buyer+')':''} [${stTxt}]`;
+    if(h.id===selectedVal) opt.selected=true;
+    el.appendChild(opt);
+  });
+}
+
 function openM(id){
   document.getElementById(id).classList.add('open');
   const td=today();
   ['inc-date','exp-date'].forEach(x=>{ const el=document.getElementById(x); if(el&&!el.value) el.value=td; });
-  if(!document.getElementById('t-due').value) document.getElementById('t-due').value=td;
+  const tdEl=document.getElementById('t-due'); if(tdEl&&!tdEl.value) tdEl.value=td;
+  if(id==='mIncome'){
+    populateHouseDropdown('inc-house','');
+    document.getElementById('mIncomeTitle').textContent='📈 บันทึกรายรับ';
+    document.getElementById('inc-edit-idx').value='';
+  }
+  if(id==='mExpense'){
+    document.getElementById('mExpenseTitle').textContent='📉 บันทึกรายจ่าย';
+    document.getElementById('exp-edit-idx').value='';
+  }
+  if(id==='mInvestor'){
+    document.getElementById('mInvestorTitle').textContent='👤 เพิ่มนักลงทุน';
+    // reset display
+    const disp=document.getElementById('iv-share-display');
+    const fml=document.getElementById('iv-share-formula');
+    if(disp) disp.textContent='0.00%';
+    const totalAmt=S.investors.reduce((a,v)=>a+(v.amt||0),0);
+    if(fml) fml.textContent=`= ฿0 ÷ ทุนรวม ${fmt(totalAmt)} (+ ของคุณ)`;
+    const pre=document.getElementById('iv-preview');
+    if(pre) pre.textContent='กรอกมูลค่าที่ลงทุนเพื่อดูการคาดการณ์';
+  }
   if(id==='mKPI'){
-    document.getElementById('kpi-total').value=S.kpi.total;
     document.getElementById('kpi-chg').value=S.kpi.chg;
     document.getElementById('kpi-sales').value=S.kpi.sales;
     document.getElementById('kpi-health').value=S.kpi.health;
@@ -643,9 +710,16 @@ function openM(id){
 function closeM(id){
   document.getElementById(id).classList.remove('open');
   if(id==='mHouse'){ document.getElementById('h-edit-idx').value=''; document.getElementById('mHouseTitle').textContent='🏠 เพิ่มข้อมูลบ้าน'; }
-  if(id==='mInvestor') document.getElementById('iv-edit-idx').value='';
+  if(id==='mInvestor'){ document.getElementById('iv-edit-idx').value=''; document.getElementById('mInvestorTitle').textContent='👤 เพิ่มนักลงทุน'; }
+  if(id==='mIncome'){ document.getElementById('inc-edit-idx').value=''; document.getElementById('mIncomeTitle').textContent='📈 บันทึกรายรับ'; }
+  if(id==='mExpense'){ document.getElementById('exp-edit-idx').value=''; document.getElementById('mExpenseTitle').textContent='📉 บันทึกรายจ่าย'; }
 }
 document.querySelectorAll('.mov').forEach(ov=>ov.addEventListener('click',e=>{ if(e.target===ov) ov.classList.remove('open'); }));
+// delegate click-outside for dynamically rendered modals (e.g. mItems)
+document.addEventListener('click',e=>{
+  const dyn=document.getElementById('mItems');
+  if(dyn&&e.target===dyn) dyn.classList.remove('open');
+});
 
 // ═══════════════════════════════
 //  ADD MENU / FAB
@@ -659,21 +733,106 @@ function closeAM(){ document.getElementById('amov').classList.remove('open'); }
 function saveIncome(){
   const amt=parseFloat(document.getElementById('inc-amt').value);
   if(!amt||amt<=0) return toast('กรุณาระบุจำนวนเงิน','err');
-  const r={type:document.getElementById('inc-type').value,amt,date:document.getElementById('inc-date').value,house:document.getElementById('inc-house').value,payer:document.getElementById('inc-payer').value,note:document.getElementById('inc-note').value};
-  S.income.unshift(r);
-  addNoti(`เพิ่มรายรับ ${r.type} ${fmt(amt)}`,'var(--green)');
-  save(); closeM('mIncome'); renderPage(); toast(`บันทึกรายรับ ${fmt(amt)} เรียบร้อยแล้ว`);
-  ['inc-amt','inc-house','inc-payer','inc-note'].forEach(x=>document.getElementById(x).value='');
+  const idx=document.getElementById('inc-edit-idx').value;
+  const houseId=document.getElementById('inc-house').value;
+  const payer=document.getElementById('inc-payer').value.trim();
+  const r={type:document.getElementById('inc-type').value,amt,date:document.getElementById('inc-date').value,house:houseId,payer,note:document.getElementById('inc-note').value};
+
+  if(idx===''){
+    S.income.unshift(r);
+    addNoti(`เพิ่มรายรับ ${r.type} ${fmt(amt)}`,'var(--green)');
+  } else {
+    S.income[parseInt(idx)]=r;
+    addNoti(`แก้ไขรายรับ ${r.type} ${fmt(amt)}`,'var(--green)');
+  }
+
+  // ── อัปเดตชื่อลูกค้า/ผู้จองในข้อมูลบ้านอัตโนมัติ ──
+  if(houseId && payer){
+    const hIdx=S.houses.findIndex(h=>h.id===houseId);
+    if(hIdx>=0){
+      const wasEmpty=!S.houses[hIdx].buyer;
+      S.houses[hIdx].buyer=payer;
+      if(wasEmpty){
+        addNoti(`อัปเดตลูกค้าบ้าน ${houseId} → ${payer}`,'var(--blue)');
+        toast(`บันทึกรายรับ ${fmt(amt)} และอัปเดตลูกค้าบ้าน ${houseId} → "${payer}" เรียบร้อยแล้ว`);
+      } else {
+        toast(`บันทึกรายรับ ${fmt(amt)} และอัปเดตลูกค้าบ้าน ${houseId} เรียบร้อยแล้ว`);
+      }
+    } else {
+      toast(`บันทึกรายรับ ${fmt(amt)} เรียบร้อยแล้ว`);
+    }
+  } else {
+    toast(`บันทึกรายรับ ${fmt(amt)} เรียบร้อยแล้ว`);
+  }
+
+  save(); closeM('mIncome'); renderPage();
+  ['inc-amt','inc-payer','inc-note'].forEach(x=>document.getElementById(x).value='');
+  document.getElementById('inc-edit-idx').value='';
+}
+
+function editIncome(i){
+  const r=S.income[i];
+  document.getElementById('inc-type').value=r.type;
+  document.getElementById('inc-amt').value=r.amt;
+  document.getElementById('inc-date').value=r.date||today();
+  // populate dropdown first then set value
+  populateHouseDropdown('inc-house', r.house||'');
+  document.getElementById('inc-payer').value=r.payer||'';
+  document.getElementById('inc-note').value=r.note||'';
+  document.getElementById('inc-edit-idx').value=i;
+  document.getElementById('mIncomeTitle').textContent='✏️ แก้ไขรายรับ';
+  document.getElementById('mIncome').classList.add('open');
 }
 
 function saveExpense(){
   const amt=parseFloat(document.getElementById('exp-amt').value);
   if(!amt||amt<=0) return toast('กรุณาระบุจำนวนเงิน','err');
-  const r={type:document.getElementById('exp-type').value,amt,date:document.getElementById('exp-date').value,vendor:document.getElementById('exp-vendor').value,ref:document.getElementById('exp-ref').value,note:document.getElementById('exp-note').value};
-  S.expense.unshift(r);
-  addNoti(`บันทึกรายจ่าย ${r.type} ${fmt(amt)}`,'var(--red)');
-  save(); closeM('mExpense'); renderPage(); toast(`บันทึกรายจ่าย ${fmt(amt)} เรียบร้อยแล้ว`);
-  ['exp-amt','exp-vendor','exp-ref','exp-note'].forEach(x=>document.getElementById(x).value='');
+  const idx=document.getElementById('exp-edit-idx').value;
+  const r={
+    type:document.getElementById('exp-type').value,
+    paystatus:document.getElementById('exp-paystatus').value,
+    amt,
+    date:document.getElementById('exp-date').value,
+    vendor:document.getElementById('exp-vendor').value,
+    ref:document.getElementById('exp-ref').value,
+    items:document.getElementById('exp-items').value,
+    note:document.getElementById('exp-note').value
+  };
+  if(idx===''){
+    S.expense.unshift(r);
+    addNoti(`บันทึกรายจ่าย ${r.type} ${fmt(amt)} [${paystatusLabel(r.paystatus)}]`,'var(--red)');
+    toast(`บันทึกรายจ่าย ${fmt(amt)} เรียบร้อยแล้ว`);
+  } else {
+    S.expense[parseInt(idx)]=r;
+    addNoti(`แก้ไขรายจ่าย ${r.type} ${fmt(amt)}`,'var(--red)');
+    toast(`แก้ไขรายจ่าย ${fmt(amt)} เรียบร้อยแล้ว`);
+  }
+  save(); closeM('mExpense'); renderPage();
+  ['exp-amt','exp-vendor','exp-ref','exp-items','exp-note'].forEach(x=>document.getElementById(x).value='');
+  document.getElementById('exp-edit-idx').value='';
+  document.getElementById('exp-paystatus').value='paid';
+}
+
+function paystatusLabel(v){
+  return {paid:'ชำระแล้ว',unpaid:'ค้างชำระ',pending:'รออนุมัติ'}[v]||v;
+}
+function paystatusCls(v){
+  return {paid:'ps-paid',unpaid:'ps-unpaid',pending:'ps-pend'}[v]||'';
+}
+
+function editExpense(i){
+  const r=S.expense[i];
+  document.getElementById('exp-type').value=r.type;
+  document.getElementById('exp-paystatus').value=r.paystatus||'paid';
+  document.getElementById('exp-amt').value=r.amt;
+  document.getElementById('exp-date').value=r.date||today();
+  document.getElementById('exp-vendor').value=r.vendor||'';
+  document.getElementById('exp-ref').value=r.ref||'';
+  document.getElementById('exp-items').value=r.items||'';
+  document.getElementById('exp-note').value=r.note||'';
+  document.getElementById('exp-edit-idx').value=i;
+  document.getElementById('mExpenseTitle').textContent='✏️ แก้ไขรายจ่าย';
+  document.getElementById('mExpense').classList.add('open');
 }
 
 function saveHouse(){
@@ -747,15 +906,74 @@ function saveActivity(){
 
 function deleteActivity(i){ S.activities.splice(i,1); save(); renderPage(); }
 
+function calcTotalInvestment(excludeIdx){
+  // รวมมูลค่าทุนทั้งหมด (ยกเว้น idx ที่กำลังแก้ไข เพื่อนับของตัวเองใหม่)
+  return S.investors.reduce((a,v,i)=>a+(excludeIdx!==''&&parseInt(excludeIdx)===i?0:(v.amt||0)),0);
+}
+
+function updateInvestorPreview(){
+  const amtEl=document.getElementById('iv-amt');
+  const preEl=document.getElementById('iv-preview');
+  const dispEl=document.getElementById('iv-share-display');
+  const fmlEl=document.getElementById('iv-share-formula');
+  if(!amtEl||!preEl) return;
+
+  const myAmt=parseFloat(amtEl.value)||0;
+  const idx=document.getElementById('iv-edit-idx').value;
+  const othersAmt=calcTotalInvestment(idx);
+  const totalAmt=othersAmt+myAmt;
+  const share=totalAmt>0?parseFloat(((myAmt/totalAmt)*100).toFixed(4)):0;
+
+  // Store computed share into hidden field
+  document.getElementById('iv-share').value=share;
+
+  // Update UI
+  if(dispEl) dispEl.textContent=share.toFixed(2)+'%';
+  if(fmlEl) fmlEl.textContent=`= ${fmt(myAmt)} ÷ ทุนรวม ${fmt(totalAmt)}`;
+
+  const prf=profit();
+  const myProfit=prf*(share/100);
+  const roi=myAmt>0?((myProfit/myAmt)*100).toFixed(2):'-';
+
+  preEl.innerHTML=myAmt>0
+    ?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div><div style="color:var(--light);font-size:11px">สัดส่วนของคุณ</div><div style="font-weight:700;color:var(--primary);font-size:16px">${share.toFixed(2)}%</div></div>
+        <div><div style="color:var(--light);font-size:11px">กำไรที่ได้รับ</div><div style="font-weight:700;font-size:16px;color:${myProfit>=0?'var(--green)':'var(--red)'}">${fmt(Math.round(myProfit))}</div></div>
+        <div><div style="color:var(--light);font-size:11px">กำไรสุทธิโครงการ</div><div style="font-weight:600">${fmt(prf)}</div></div>
+        <div><div style="color:var(--light);font-size:11px">ROI</div><div style="font-weight:600;color:${parseFloat(roi)>0?'var(--green)':'var(--mid)'}">${roi!=='-'?roi+'%':'—'}</div></div>
+      </div>`
+    :'กรอกมูลค่าที่ลงทุนเพื่อดูการคาดการณ์';
+}
+
 function saveInvestor(){
   const name=document.getElementById('iv-name').value.trim();
   if(!name) return toast('กรุณาระบุชื่อนักลงทุน','err');
+  const myAmt=parseFloat(document.getElementById('iv-amt').value)||0;
+  if(myAmt<=0) return toast('กรุณาระบุมูลค่าที่ลงทุน','err');
+
   const idx=document.getElementById('iv-edit-idx').value;
-  const r={name,phone:document.getElementById('iv-phone').value,email:document.getElementById('iv-email').value,amt:parseFloat(document.getElementById('iv-amt').value)||0,note:document.getElementById('iv-note').value,date:today()};
+  // คำนวณ share ใหม่จาก amt ทั้งหมด (รวมตัวเองด้วย)
+  const othersAmt=calcTotalInvestment(idx);
+  const totalAmt=othersAmt+myAmt;
+  const share=totalAmt>0?parseFloat(((myAmt/totalAmt)*100).toFixed(4)):0;
+
+  const r={name,phone:document.getElementById('iv-phone').value,email:document.getElementById('iv-email').value,amt:myAmt,share,note:document.getElementById('iv-note').value,date:today()};
   if(idx==='') S.investors.unshift(r); else S.investors[parseInt(idx)]=r;
+
+  // คำนวณ share ของทุกคนใหม่หลังเพิ่ม/แก้ (เพราะทุนรวมเปลี่ยน)
+  recalcAllShares();
+
   save(); closeM('mInvestor'); renderPage(); toast(`บันทึกข้อมูลนักลงทุน ${name} เรียบร้อยแล้ว`);
   ['iv-name','iv-phone','iv-email','iv-note'].forEach(x=>document.getElementById(x).value='');
   document.getElementById('iv-amt').value='';
+  document.getElementById('iv-share').value='0';
+  document.getElementById('iv-edit-idx').value='';
+}
+
+function recalcAllShares(){
+  // คำนวณสัดส่วนใหม่ทุกคนตามมูลค่าเงินจริง
+  const totalAmt=S.investors.reduce((a,v)=>a+(v.amt||0),0);
+  S.investors.forEach(v=>{ v.share=totalAmt>0?parseFloat(((v.amt||0)/totalAmt*100).toFixed(4)):0; });
 }
 
 function editInvestor(i){
@@ -766,15 +984,14 @@ function editInvestor(i){
   document.getElementById('iv-amt').value=v.amt||'';
   document.getElementById('iv-note').value=v.note||'';
   document.getElementById('iv-edit-idx').value=i;
+  document.getElementById('mInvestorTitle').textContent='✏️ แก้ไขข้อมูลนักลงทุน';
+  setTimeout(updateInvestorPreview, 50);
   openM('mInvestor');
 }
 
 function deleteInvestor(i){ if(!confirm('ลบนักลงทุนนี้?')) return; S.investors.splice(i,1); save(); renderPage(); toast('ลบนักลงทุนเรียบร้อยแล้ว'); }
 
 function saveKPI(){
-  const total=parseFloat(document.getElementById('kpi-total').value);
-  if(!total||total<=0) return toast('กรุณาระบุมูลค่าโครงการ','err');
-  S.kpi.total=total;
   S.kpi.chg=parseFloat(document.getElementById('kpi-chg').value)||S.kpi.chg;
   S.kpi.sales=parseFloat(document.getElementById('kpi-sales').value)||S.kpi.sales;
   S.kpi.health=parseInt(document.getElementById('kpi-health').value);
@@ -789,8 +1006,85 @@ function saveProgress(){
 
 function deleteIncome(i){ if(!confirm('ลบรายการนี้?')) return; S.income.splice(i,1); save(); renderPage(); toast('ลบรายรับเรียบร้อยแล้ว'); }
 function deleteExpense(i){ if(!confirm('ลบรายการนี้?')) return; S.expense.splice(i,1); save(); renderPage(); toast('ลบรายจ่ายเรียบร้อยแล้ว'); }
+function showItems(i){
+  const r=S.expense[i];
+  const el=document.getElementById('mItemsContent');
+  if(el) el.textContent=r.items||'(ไม่มีรายการ)';
+  document.getElementById('mItems').classList.add('open');
+}
 
-function resetAll(){ S=defaultState(); save(); closeM('mReset'); setPage('dashboard'); toast('ล้างข้อมูลเรียบร้อยแล้ว'); }
+const RESET_PIN = '25012537';
+
+function confirmReset(){
+  const pin = document.getElementById('reset-pin').value;
+  const errEl = document.getElementById('reset-pin-err');
+  if(pin !== RESET_PIN){
+    errEl.style.display = 'block';
+    document.getElementById('reset-pin').value = '';
+    document.getElementById('reset-pin').focus();
+    return;
+  }
+  errEl.style.display = 'none';
+  S = defaultState();
+  save();
+  closeM('mReset');
+  document.getElementById('reset-pin').value = '';
+  setPage('dashboard');
+  toast('ล้างข้อมูลทั้งหมดเรียบร้อยแล้ว');
+}
+
+// Legacy alias (ถ้ายังมี ref อื่น)
+function resetAll(){ openM('mReset'); }
+
+// ── BACKUP ──────────────────────────────────────────────
+function backupData(){
+  const now = new Date();
+  const pad = n => n.toString().padStart(2,'0');
+  const ts = `${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`;
+  const filename = `PropManager_Backup_${ts}.json`;
+  const blob = new Blob([JSON.stringify({version:2, exported:now.toISOString(), data:S}, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+  // บันทึก timestamp ล่าสุด
+  const displayTs = `${pad(now.getDate())}/${pad(now.getMonth()+1)}/${now.getFullYear()+543} ${pad(now.getHours())}:${pad(now.getMinutes())} น.`;
+  localStorage.setItem('pm_last_backup', displayTs);
+  toast(`📦 Backup "${filename}" เรียบร้อยแล้ว`);
+}
+
+// ── RESTORE ─────────────────────────────────────────────
+function triggerRestore(){
+  document.getElementById('restore-file-input').click();
+}
+
+function handleRestoreFile(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  if(!file.name.endsWith('.json')){
+    toast('กรุณาเลือกไฟล์ .json เท่านั้น','err'); return;
+  }
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try{
+      const parsed = JSON.parse(ev.target.result);
+      // รองรับทั้ง format เก่า (data โดยตรง) และ format ใหม่ ({version, data})
+      const restored = parsed.data || parsed;
+      // Validate มี key หลัก
+      if(!restored.income || !restored.houses){
+        toast('ไฟล์ไม่ถูกต้อง หรือไม่ใช่ข้อมูล PropManager','err'); return;
+      }
+      S = {...defaultState(), ...restored};
+      save(); renderPage();
+      document.getElementById('projName').textContent = S.proj || 'โครงการ';
+      toast(`✅ นำเข้าข้อมูลจาก "${file.name}" เรียบร้อยแล้ว`);
+    } catch(err){
+      toast('อ่านไฟล์ไม่ได้ กรุณาตรวจสอบไฟล์','err');
+    }
+    e.target.value = ''; // reset input
+  };
+  reader.readAsText(file);
+}
 
 // ═══════════════════════════════
 //  NOTIFICATIONS
@@ -858,8 +1152,76 @@ function renderPage(filter=''){
 // ───────────────────────────────
 //  DASHBOARD PAGE
 // ───────────────────────────────
+// ─── Dashboard month filter state ─────────────────────────
+let dashMonth = ''; // '' = ทั้งหมด, 'YYYY-MM' = เดือนนั้น
+
+function setDashMonth(val){
+  dashMonth = val;
+  renderPage();
+}
+
 function pageDashboard(){
-  const inc=totIncome(), exp=totExpense(), prf=profit();
+  const now = new Date();
+  const thm=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  const dt=`${now.getDate()} ${thm[now.getMonth()]} ${now.getFullYear()+543}, ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')} น.`;
+
+  // ── รวบรวมเดือนที่มีรายรับ (สำหรับ dropdown) ──
+  const monthSet = new Set(S.income.filter(r=>r.date).map(r=>r.date.slice(0,7)));
+  const monthList = [...monthSet].sort();
+
+  // ── กรองรายรับตาม dashMonth ──
+  const filteredIncome = dashMonth
+    ? S.income.filter(r => r.date && r.date.startsWith(dashMonth))
+    : S.income;
+
+  const inc     = filteredIncome.reduce((a,r)=>a+r.amt, 0);
+  const incAll  = totIncome();   // รายรับรวมทั้งหมด (ใช้เป็นตัวหาร)
+  const exp     = totExpense();
+  const prf     = profit();
+
+  // ── กำไรสุทธิเดือนที่เลือก (รายรับเดือน − รายจ่ายเดือน) ──
+  const filteredExpense = dashMonth
+    ? S.expense.filter(r => r.date && r.date.startsWith(dashMonth))
+    : S.expense;
+  const expMonth = filteredExpense.reduce((a,r)=>a+r.amt, 0);
+  const prfMonth = inc - expMonth;   // กำไรสุทธิเดือนที่เลือก
+
+  // ── คำนวณ % อัตรากำไร = (กำไรสุทธิ ÷ รายรับ) × 100 ──
+  // เมื่อ filter เดือน → ใช้กำไรเดือนนั้น ÷ รายรับเดือนนั้น
+  // เมื่อดูทั้งหมด    → ใช้กำไรรวม ÷ รายรับรวม
+  const salesPrfBase  = dashMonth ? prfMonth : prf;
+  const salesIncBase  = dashMonth ? inc      : incAll;
+  const salesPct = salesIncBase > 0
+    ? parseFloat(((salesPrfBase / salesIncBase) * 100).toFixed(1))
+    : 0;
+
+  // ── sparkline points สำหรับ sales card จาก monthList ──
+  const sparkPts = (() => {
+    if(!monthList.length) return '0,28 80,28';
+    const last6 = monthList.slice(-6);
+    const vals = last6.map(m => S.income.filter(r=>r.date&&r.date.startsWith(m)).reduce((a,r)=>a+r.amt,0));
+    const maxV = Math.max(...vals, 1);
+    return last6.map((m,i)=>{
+      const x = Math.round((i/(Math.max(last6.length-1,1)))*80);
+      const y = Math.round(28 - (vals[i]/maxV)*22);
+      return `${x},${y}`;
+    }).join(' ');
+  })();
+
+  // ── label เดือนที่เลือก ──
+  const selLabel = dashMonth
+    ? (() => { const [y,m]=dashMonth.split('-'); return `${thm[parseInt(m)-1]} ${parseInt(y)+543}`; })()
+    : 'ทั้งหมด';
+
+  // ── dropdown options ──
+  const monthOpts = [
+    `<option value="">📅 ทั้งหมด</option>`,
+    ...monthList.map(m => {
+      const [y,mo]=m.split('-');
+      return `<option value="${m}" ${m===dashMonth?'selected':''}>${thm[parseInt(mo)-1]} ${parseInt(y)+543}</option>`;
+    })
+  ].join('');
+
   const stepLabels=['วางแผน','ฐานราก','โครงสร้าง','งานตกแต่ง','ส่งมอบ'];
   const stepsHTML=stepLabels.map((l,i)=>{
     const cls=i<S.kpi.step?'done':i===S.kpi.step?'now':'';
@@ -883,61 +1245,119 @@ function pageDashboard(){
     return `<tr><td><strong>${h.id}</strong></td><td>${h.type}</td><td><div style="display:flex;align-items:center;gap:5px"><div class="pbar"><div class="pf" style="width:${h.pct}%;background:${pc}"></div></div><span style="font-weight:600">${h.pct}%</span></div></td><td><span class="sbadge ${sl}">${st}</span></td></tr>`;
   }).join('');
   const health=S.kpi.health;
-  const arc=201-(health/100)*201;
   const done=S.houses.filter(h=>h.status==='done'||h.status==='sold').length;
   const inprog=S.houses.filter(h=>h.status==='inprog').length;
   const wait=S.houses.filter(h=>h.status==='pending').length;
-  const now=new Date();
-  const thm=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-  const dt=`${now.getDate()} ${thm[now.getMonth()]} ${now.getFullYear()+543}, ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')} น.`;
+
+  // ── Build dynamic cashflow SVG from real income data ──
+  const svgMonths = monthList.slice(-7);
+  const svgInc = svgMonths.map(m=>S.income.filter(r=>r.date&&r.date.startsWith(m)).reduce((a,r)=>a+r.amt,0));
+  const svgExp = svgMonths.map(m=>S.expense.filter(r=>r.date&&r.date.startsWith(m)).reduce((a,r)=>a+r.amt,0));
+  const svgMax = Math.max(...svgInc,...svgExp,1);
+  const svgW=420, svgH=118, svgPad=40;
+  const svgX = i => svgMonths.length>1 ? Math.round(svgPad+(i/(svgMonths.length-1))*(svgW-svgPad*2)) : svgW/2;
+  const svgY = v => Math.round(svgH-10 - (v/svgMax)*(svgH-30));
+  const incPts = svgMonths.map((_,i)=>`${svgX(i)},${svgY(svgInc[i])}`).join(' ');
+  const expPts = svgMonths.map((_,i)=>`${svgX(i)},${svgY(svgExp[i])}`).join(' ');
+  const incFill = svgMonths.length ? `M${svgMonths.map((_,i)=>`${svgX(i)},${svgY(svgInc[i])}`).join('L')} L${svgX(svgMonths.length-1)},${svgH} L${svgX(0)},${svgH} Z` : '';
+  const xLabels = svgMonths.map((m,i)=>{
+    const [y,mo]=m.split('-');
+    const lbl=thm[parseInt(mo)-1];
+    return `<text x="${svgX(i)}" y="142" font-size="9" fill="${m===dashMonth?'#6b5ce7':'#9ca3af'}" text-anchor="middle" font-weight="${m===dashMonth?'700':'400'}">${lbl}</text>`;
+  }).join('');
+  // tooltip for selected/last month
+  const tipIdx = dashMonth ? svgMonths.indexOf(dashMonth) : svgMonths.length-1;
+  const tipX   = tipIdx>=0 ? svgX(tipIdx) : svgW-60;
+  const tipI   = tipIdx>=0 ? svgInc[tipIdx] : (svgInc[svgInc.length-1]||0);
+  const tipE   = tipIdx>=0 ? svgExp[tipIdx] : (svgExp[svgExp.length-1]||0);
+  const tipM   = tipIdx>=0 ? svgMonths[tipIdx] : (svgMonths[svgMonths.length-1]||'');
+  const tipLbl = tipM ? (()=>{const[y,mo]=tipM.split('-');return `${thm[parseInt(mo)-1]} ${parseInt(y)+543}`;})() : '';
+  const tipLeft = tipX > svgW-110 ? tipX-98 : tipX+6;
+
+  // ── KPI bar for sales card ──
+  const salesBarW = Math.round(salesPct);
 
   return `
 <div class="pg-head">
-  <div><div class="pg-title">สวัสดีตอนเช้า, Admin 👋</div><div class="pg-sub">ภาพรวมโครงการ ณ ${dt}</div></div>
-  <div style="display:flex;gap:8px">
-    <button class="btn-ol" onclick="openM('mKPI')">✏️ แก้ไข KPI</button>
-    <button class="btn-ol" style="color:var(--red)" onclick="openM('mReset')">🗑️ ล้างข้อมูล</button>
+  <div>
+    <div class="pg-title">สวัสดีตอนเช้า, Admin 👋</div>
+    <div class="pg-sub">ภาพรวมโครงการ ณ ${dt}</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+    <div style="display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--border);border-radius:8px;padding:5px 10px">
+      <span style="font-size:12px;color:var(--mid);font-weight:500;white-space:nowrap">📅 Filter เดือน:</span>
+      <select style="border:none;font-family:inherit;font-size:13px;font-weight:600;color:var(--primary);background:transparent;cursor:pointer;outline:none"
+        onchange="setDashMonth(this.value)">${monthOpts}</select>
+    </div>
+    ${dashMonth?`<button class="btn-ol" style="font-size:12px;padding:5px 10px" onclick="setDashMonth('')">✕ ล้าง Filter</button>`:''}
   </div>
 </div>
 
+${dashMonth?`<div style="background:linear-gradient(135deg,#eff6ff,#ede9ff);border:1px solid #c4b9f7;border-radius:10px;padding:9px 14px;margin-bottom:12px;display:flex;align-items:center;gap:8px;font-size:13px">
+  <span>🔍</span>
+  <span>แสดงข้อมูลเดือน <strong style="color:var(--primary)">${selLabel}</strong> — รายรับ <strong style="color:var(--green)">${fmt(inc)}</strong> · รายจ่าย <strong style="color:var(--red)">${fmt(expMonth)}</strong> · กำไรเดือนนี้ <strong style="color:${prfMonth>=0?'var(--green)':'var(--red)'}">${fmt(prfMonth)}</strong> · อัตรากำไร <strong style="color:${salesPct>=0?'var(--green)':'var(--red)'}">${salesPct}%</strong></span>
+  <span style="margin-left:auto;font-size:12px;color:var(--light)">${filteredIncome.length} รายการ</span>
+</div>`:''}
+
 <div class="kpi-row">
-  <div class="kpi" onclick="openM('mKPI')">
+  <div class="kpi" title="แก้ไขมูลค่าโครงการได้ที่หน้า ⚙️ ตั้งค่า">
     <div class="kpi-hd"><span class="kpi-lbl">มูลค่าโครงการทั้งหมด</span><div class="ki bl">💰</div></div>
     <div class="kpi-val">${fmt(S.kpi.total)}</div>
     <div class="chg up">▲ +${S.kpi.chg}% จากเดือนที่แล้ว</div>
     <svg class="spark" viewBox="0 0 80 32" fill="none"><polyline points="0,24 13,20 26,22 40,16 53,14 66,10 80,8" stroke="#6b5ce7" stroke-width="1.5"/></svg>
   </div>
-  <div class="kpi" onclick="setPage('income')">
-    <div class="kpi-hd"><span class="kpi-lbl">รายรับสะสม</span><div class="ki gr">📈</div></div>
+
+  <div class="kpi" onclick="setPage('income')" style="${dashMonth?'border-color:#86efac;':''}" title="${dashMonth?'คลิกเพื่อดูรายรับ':''}">
+    <div class="kpi-hd">
+      <span class="kpi-lbl">${dashMonth?`รายรับ ${selLabel}`:'รายรับสะสม'}</span>
+      <div class="ki gr">📈</div>
+    </div>
     <div class="kpi-val">${fmt(inc)}</div>
-    <div class="chg up">▲ รายการทั้งหมด ${S.income.length} รายการ</div>
-    <svg class="spark" viewBox="0 0 80 32" fill="none"><polyline points="0,28 13,24 26,26 40,20 53,18 66,12 80,10" stroke="#22c55e" stroke-width="1.5"/></svg>
+    <div class="chg up">▲ ${filteredIncome.length} รายการ${dashMonth?` ใน ${selLabel}`:''}</div>
+    <svg class="spark" viewBox="0 0 80 32" fill="none"><polyline points="${sparkPts}" stroke="#22c55e" stroke-width="1.5"/></svg>
   </div>
+
   <div class="kpi" onclick="setPage('expense')">
     <div class="kpi-hd"><span class="kpi-lbl">รายจ่ายสะสม</span><div class="ki rd">📉</div></div>
     <div class="kpi-val">${fmt(exp)}</div>
     <div class="chg dn">▼ รายการทั้งหมด ${S.expense.length} รายการ</div>
     <svg class="spark" viewBox="0 0 80 32" fill="none"><polyline points="0,10 13,12 26,14 40,18 53,22 66,20 80,24" stroke="#ef4444" stroke-width="1.5"/></svg>
   </div>
+
   <div class="kpi">
     <div class="kpi-hd"><span class="kpi-lbl">กำไรสุทธิ</span><div class="ki pu">🧾</div></div>
     <div class="kpi-val" style="color:${prf>=0?'var(--green)':'var(--red)'}">${fmt(prf)}</div>
     <div class="chg ${prf>=0?'up':'dn'}">${prf>=0?'▲':'▼'} กำไร / ขาดทุน</div>
     <svg class="spark" viewBox="0 0 80 32" fill="none"><polyline points="0,28 13,22 26,24 40,16 53,12 66,10 80,6" stroke="#6b5ce7" stroke-width="1.5"/></svg>
   </div>
+
   <div class="kpi" onclick="openM('mProgress')">
     <div class="kpi-hd"><span class="kpi-lbl">ความคืบหน้าโครงการ</span>
-      <div class="ring-w"><svg class="rsv" width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="11" fill="none" stroke="#e5e7eb" stroke-width="3"/><circle cx="15" cy="15" r="11" fill="none" stroke="var(--primary)" stroke-width="3" stroke-linecap="round" stroke-dasharray="69.1" stroke-dashoffset="${69.1-(S.kpi.progress/100)*69.1}"/></svg></div>
+      <div class="ring-w"><svg class="rsv" width="30" height="30" viewBox="0 0 30 30">
+        <circle cx="15" cy="15" r="11" fill="none" stroke="#e5e7eb" stroke-width="3"/>
+        <circle cx="15" cy="15" r="11" fill="none" stroke="var(--primary)" stroke-width="3" stroke-linecap="round"
+          stroke-dasharray="69.1" stroke-dashoffset="${69.1-(S.kpi.progress/100)*69.1}"/>
+      </svg></div>
     </div>
     <div class="kpi-val">${S.kpi.progress}%</div>
     <div class="chg up">ขั้นตอน: ${stepLabels[S.kpi.step]}</div>
     <svg class="spark" viewBox="0 0 80 32" fill="none"><polyline points="0,26 13,22 26,20 40,18 53,14 66,12 80,10" stroke="#3b82f6" stroke-width="1.5"/></svg>
   </div>
-  <div class="kpi" onclick="openM('mKPI')">
-    <div class="kpi-hd"><span class="kpi-lbl">ยอดขายบ้าน</span><div class="ki or">🏡</div></div>
-    <div class="kpi-val">${S.kpi.sales}%</div>
-    <div class="chg up">▲ ${S.houses.filter(h=>h.status==='sold').length}/${S.houses.length} หลัง</div>
-    <svg class="spark" viewBox="0 0 80 32" fill="none"><polyline points="0,24 13,20 26,22 40,18 53,16 66,14 80,12" stroke="#f97316" stroke-width="1.5"/></svg>
+
+  <div class="kpi" title="% ยอดขาย = (กำไรสุทธิ ÷ รายรับ) × 100">
+    <div class="kpi-hd">
+      <span class="kpi-lbl">อัตรากำไร${dashMonth?` (${selLabel})`:'รวม'}</span>
+      <div class="ki or">🏡</div>
+    </div>
+    <div class="kpi-val" style="color:${salesPct>=0?'var(--green)':'var(--red)'}">${salesPct}%</div>
+    <div style="margin-top:5px">
+      <div style="height:5px;background:#e5e7eb;border-radius:3px;overflow:hidden">
+        <div style="height:100%;width:${Math.min(Math.abs(salesBarW),100)}%;background:${salesPct>=0?'var(--green)':'var(--red)'};border-radius:3px;transition:width .4s"></div>
+      </div>
+    </div>
+    <div class="chg ${salesPct>=0?'up':'dn'}" style="margin-top:5px;font-size:10px">
+      ${fmt(salesPrfBase)} ÷ ${fmt(salesIncBase)} × 100
+    </div>
   </div>
 </div>
 
@@ -946,17 +1366,25 @@ function pageDashboard(){
     <div class="ctitle"><span class="ctitle-l">❤️ คะแนนสุขภาพโครงการ</span></div>
     <div class="health-ring">
       <div class="br">
-        <svg width="80" height="80" viewBox="0 0 80 80"><circle cx="40" cy="40" r="32" fill="none" stroke="#e5e7eb" stroke-width="7" transform="rotate(-90 40 40)"/><circle cx="40" cy="40" r="32" fill="none" stroke="${health>=70?'var(--green)':health>=40?'var(--orange)':'var(--red)'}" stroke-width="7" stroke-dasharray="201" stroke-dashoffset="${201-(health/100)*201}" stroke-linecap="round" transform="rotate(-90 40 40)"/></svg>
+        <svg width="80" height="80" viewBox="0 0 80 80">
+          <circle cx="40" cy="40" r="32" fill="none" stroke="#e5e7eb" stroke-width="7" transform="rotate(-90 40 40)"/>
+          <circle cx="40" cy="40" r="32" fill="none" stroke="${health>=70?'var(--green)':health>=40?'var(--orange)':'var(--red)'}"
+            stroke-width="7" stroke-dasharray="201" stroke-dashoffset="${201-(health/100)*201}" stroke-linecap="round" transform="rotate(-90 40 40)"/>
+        </svg>
         <div class="rc"><div class="rn">${health}</div><div class="rd2">/100</div></div>
       </div>
       <div>
         <div class="hstat">${health>=70?'✅ ดีมาก':health>=40?'⚠️ ปานกลาง':'🔴 ต้องปรับปรุง'}</div>
-        <div class="hdesc">รายรับ: ${fmt(inc)}<br>รายจ่าย: ${fmt(exp)}<br>กำไร: ${fmt(prf)}</div>
+        <div class="hdesc">รายรับ: ${fmt(incAll)}<br>รายจ่าย: ${fmt(exp)}<br>กำไร: ${fmt(prf)}</div>
       </div>
     </div>
     <div class="ai-box">
       <div class="ai-ttl">✨ สรุปโครงการ</div>
-      <div style="color:var(--mid);font-size:12px;line-height:1.5">บ้านทั้งหมด ${S.houses.length} หลัง<br>กำลังก่อสร้าง ${inprog} หลัง · เสร็จแล้ว ${done} หลัง<br>งานที่รอดำเนินการ ${S.tasks.filter(t=>!t.done).length} งาน</div>
+      <div style="color:var(--mid);font-size:12px;line-height:1.5">
+        บ้านทั้งหมด ${S.houses.length} หลัง<br>
+        กำลังก่อสร้าง ${inprog} หลัง · เสร็จแล้ว ${done} หลัง<br>
+        งานที่รอดำเนินการ ${S.tasks.filter(t=>!t.done).length} งาน
+      </div>
     </div>
     <button class="btn-sm" onclick="openM('mKPI')">✏️ แก้ไขคะแนน</button>
   </div>
@@ -970,12 +1398,17 @@ function pageDashboard(){
       <div class="ts"><div class="tsl">บ้านเสร็จแล้ว</div><div class="tsv">${done}/${S.houses.length} หลัง</div></div>
     </div>
     <div style="height:1px;background:var(--border);margin:12px 0"></div>
-    <div class="sh2" style="margin-bottom:7px"><span style="font-size:12.5px;font-weight:600">สถานะบ้าน</span><button class="see" onclick="openM('mHouse')">+ เพิ่มบ้าน</button></div>
-    <table class="htbl"><thead><tr><th>บ้าน</th><th>ประเภท</th><th>คืบหน้า</th><th>สถานะ</th></tr></thead><tbody>${houseRows||'<tr><td colspan="4" class="empty">ยังไม่มีข้อมูลบ้าน</td></tr>'}</tbody></table>
+    <div class="sh2" style="margin-bottom:7px">
+      <span style="font-size:12.5px;font-weight:600">สถานะบ้าน</span>
+    </div>
+    <table class="htbl">
+      <thead><tr><th>บ้าน</th><th>ประเภท</th><th>คืบหน้า</th><th>สถานะ</th></tr></thead>
+      <tbody>${houseRows||'<tr><td colspan="4" class="empty">ยังไม่มีข้อมูลบ้าน</td></tr>'}</tbody>
+    </table>
   </div>
 
   <div class="card">
-    <div class="ctitle"><span class="ctitle-l">🔔 กิจกรรมล่าสุด</span><button class="see" onclick="openM('mActivity')">+ เพิ่ม</button></div>
+    <div class="ctitle"><span class="ctitle-l">🔔 กิจกรรมล่าสุด</span></div>
     <div class="act-list">${actHTML}</div>
   </div>
 </div>
@@ -984,40 +1417,44 @@ function pageDashboard(){
   <div class="card">
     <div class="ch-hd">
       <span style="font-size:13.5px;font-weight:600">📊 กระแสเงินสด</span>
-      <div class="leg"><span><span class="ld" style="background:var(--green)"></span>รายรับ</span><span><span class="ld" style="background:var(--red)"></span>รายจ่าย</span></div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="leg">
+          <span><span class="ld" style="background:var(--green)"></span>รายรับ</span>
+          <span><span class="ld" style="background:var(--red)"></span>รายจ่าย</span>
+        </div>
+      </div>
     </div>
-    <svg class="lc" viewBox="0 0 420 148" fill="none">
-      <line x1="0" y1="118" x2="420" y2="118" stroke="#f3f4f6" stroke-width="1"/>
-      <line x1="0" y1="88" x2="420" y2="88" stroke="#f3f4f6" stroke-width="1"/>
-      <line x1="0" y1="58" x2="420" y2="58" stroke="#f3f4f6" stroke-width="1"/>
-      <line x1="0" y1="28" x2="420" y2="28" stroke="#f3f4f6" stroke-width="1"/>
+    ${svgMonths.length ? `
+    <svg class="lc" viewBox="0 0 420 148" fill="none" style="overflow:visible">
+      <line x1="40" y1="118" x2="420" y2="118" stroke="#f3f4f6" stroke-width="1"/>
+      <line x1="40" y1="88"  x2="420" y2="88"  stroke="#f3f4f6" stroke-width="1"/>
+      <line x1="40" y1="58"  x2="420" y2="58"  stroke="#f3f4f6" stroke-width="1"/>
+      <line x1="40" y1="28"  x2="420" y2="28"  stroke="#f3f4f6" stroke-width="1"/>
       <text x="2" y="122" font-size="9" fill="#9ca3af">0</text>
-      <text x="2" y="92" font-size="9" fill="#9ca3af">500K</text>
-      <text x="2" y="62" font-size="9" fill="#9ca3af">1M</text>
-      <text x="2" y="32" font-size="9" fill="#9ca3af">1.5M</text>
-      <path d="M40,115 L95,100 L150,105 L205,88 L260,75 L315,55 L370,40 L370,118 L40,118 Z" fill="#22c55e" opacity="0.08"/>
-      <polyline points="40,115 95,100 150,105 205,88 260,75 315,55 370,40" stroke="#22c55e" stroke-width="2" stroke-linejoin="round"/>
-      <circle cx="315" cy="55" r="4" fill="#22c55e" stroke="#fff" stroke-width="1.5"/>
-      <polyline points="40,112 95,108 150,110 205,106 260,104 315,102 370,100" stroke="#ef4444" stroke-width="2" stroke-linejoin="round"/>
-      <circle cx="315" cy="102" r="4" fill="#ef4444" stroke="#fff" stroke-width="1.5"/>
-      <polyline points="40,80 95,75 150,88 205,82 260,70 315,55 370,45" stroke="#6b5ce7" stroke-width="1.5" stroke-dasharray="5,3"/>
-      <rect x="278" y="54" width="92" height="62" rx="6" fill="#1a1a2e"/>
-      <text x="284" y="68" font-size="9" fill="#9ca3af">มิ.ย. 2026</text>
-      <text x="284" y="81" font-size="9" fill="#fff">รายรับ</text><text x="368" y="81" font-size="9" fill="#22c55e" text-anchor="end">${(inc/1000).toFixed(0)}K</text>
-      <text x="284" y="94" font-size="9" fill="#fff">รายจ่าย</text><text x="368" y="94" font-size="9" fill="#ef4444" text-anchor="end">${(exp/1000).toFixed(0)}K</text>
-      <text x="284" y="107" font-size="9" fill="#fff">กำไร</text><text x="368" y="107" font-size="9" fill="#6b5ce7" text-anchor="end">${(prf/1000).toFixed(0)}K</text>
-      <text x="40" y="138" font-size="9" fill="#9ca3af" text-anchor="middle">ม.ค.</text>
-      <text x="95" y="138" font-size="9" fill="#9ca3af" text-anchor="middle">ก.พ.</text>
-      <text x="150" y="138" font-size="9" fill="#9ca3af" text-anchor="middle">มี.ค.</text>
-      <text x="205" y="138" font-size="9" fill="#9ca3af" text-anchor="middle">เม.ย.</text>
-      <text x="260" y="138" font-size="9" fill="#9ca3af" text-anchor="middle">พ.ค.</text>
-      <text x="315" y="138" font-size="9" fill="#6b5ce7" text-anchor="middle" font-weight="600">มิ.ย.</text>
-      <text x="370" y="138" font-size="9" fill="#9ca3af" text-anchor="middle">ก.ค.</text>
-    </svg>
+      <text x="2" y="92"  font-size="9" fill="#9ca3af">${Math.round(svgMax*0.33/1000)}K</text>
+      <text x="2" y="62"  font-size="9" fill="#9ca3af">${Math.round(svgMax*0.66/1000)}K</text>
+      <text x="2" y="32"  font-size="9" fill="#9ca3af">${Math.round(svgMax/1000)}K</text>
+      ${incFill ? `<path d="${incFill}" fill="#22c55e" opacity="0.07"/>` : ''}
+      ${svgMonths.length>1 ? `<polyline points="${incPts}" stroke="#22c55e" stroke-width="2" stroke-linejoin="round" fill="none"/>` : ''}
+      ${svgMonths.length>1 ? `<polyline points="${expPts}" stroke="#ef4444" stroke-width="2" stroke-linejoin="round" fill="none"/>` : ''}
+      ${svgMonths.map((_,i)=>`<circle cx="${svgX(i)}" cy="${svgY(svgInc[i])}" r="${svgMonths[i]===dashMonth?5:3}" fill="#22c55e" stroke="#fff" stroke-width="1.5"/>`).join('')}
+      ${svgMonths.map((_,i)=>`<circle cx="${svgX(i)}" cy="${svgY(svgExp[i])}" r="${svgMonths[i]===dashMonth?5:3}" fill="#ef4444" stroke="#fff" stroke-width="1.5"/>`).join('')}
+      ${tipLbl ? `
+      <rect x="${tipLeft}" y="${Math.min(svgY(tipI),svgY(tipE))-8}" width="96" height="60" rx="6" fill="#1a1a2e"/>
+      <text x="${tipLeft+6}" y="${Math.min(svgY(tipI),svgY(tipE))+6}"  font-size="9" fill="#9ca3af">${tipLbl}</text>
+      <text x="${tipLeft+6}" y="${Math.min(svgY(tipI),svgY(tipE))+19}" font-size="9" fill="#fff">รายรับ</text>
+      <text x="${tipLeft+90}" y="${Math.min(svgY(tipI),svgY(tipE))+19}" font-size="9" fill="#22c55e" text-anchor="end">${(tipI/1000).toFixed(0)}K</text>
+      <text x="${tipLeft+6}" y="${Math.min(svgY(tipI),svgY(tipE))+32}" font-size="9" fill="#fff">รายจ่าย</text>
+      <text x="${tipLeft+90}" y="${Math.min(svgY(tipI),svgY(tipE))+32}" font-size="9" fill="#ef4444" text-anchor="end">${(tipE/1000).toFixed(0)}K</text>
+      <text x="${tipLeft+6}" y="${Math.min(svgY(tipI),svgY(tipE))+45}" font-size="9" fill="#fff">กำไร</text>
+      <text x="${tipLeft+90}" y="${Math.min(svgY(tipI),svgY(tipE))+45}" font-size="9" fill="#6b5ce7" text-anchor="end">${((tipI-tipE)/1000).toFixed(0)}K</text>
+      ` : ''}
+      ${xLabels}
+    </svg>` : '<div class="empty" style="padding:30px 0">ยังไม่มีข้อมูลรายรับ — เพิ่มรายรับเพื่อดูกราฟ</div>'}
   </div>
 
   <div class="card">
-    <div class="sh2"><span class="sh2-t">📋 งานที่ต้องดำเนินการ</span><button class="see" onclick="openM('mTask')">+ เพิ่มงาน</button></div>
+    <div class="sh2"><span class="sh2-t">📋 งานที่ต้องดำเนินการ</span></div>
     <div class="tlist">${taskHTML}</div>
     ${S.tasks.length>3?`<button class="btn-sm" style="width:100%;margin-top:8px" onclick="setPage('tasks')">ดูทั้งหมด ${S.tasks.length} งาน →</button>`:''}
   </div>
@@ -1030,6 +1467,12 @@ function pageDashboard(){
       <div class="scard"><div class="sic" style="background:#fef3c7">🏗️</div><div class="sv">${inprog}</div><div class="sl">กำลังสร้าง</div></div>
       <div class="scard"><div class="sic" style="background:#f5f3ff">⏳</div><div class="sv">${wait}</div><div class="sl">รอเริ่ม</div></div>
     </div>
+    ${dashMonth?`
+    <div style="margin-top:10px;padding:9px 10px;background:${salesPct>=0?'#f0fdf4':'#fef2f2'};border-radius:8px;border:1px solid ${salesPct>=0?'#86efac':'#fecaca'}">
+      <div style="font-size:11px;font-weight:600;color:${salesPct>=0?'var(--green)':'var(--red)'};margin-bottom:5px">📊 อัตรากำไร ${selLabel}</div>
+      <div style="font-size:18px;font-weight:700;color:${salesPct>=0?'var(--green)':'var(--red)'}">${salesPct}%</div>
+      <div style="font-size:11px;color:var(--mid);margin-top:2px">${fmt(prfMonth)} ÷ ${fmt(inc)} × 100</div>
+    </div>`:''}
   </div>
 </div>`;
 }
@@ -1038,16 +1481,22 @@ function pageDashboard(){
 //  INCOME PAGE
 // ───────────────────────────────
 function pageIncome(filter){
-  const list=filter?S.income.filter(r=>(r.type+r.payer+r.house+r.note).toLowerCase().includes(filter)):S.income;
-  const rows=list.map((r,i)=>`<tr>
-    <td>${fmtDate(r.date)}</td>
-    <td><span class="sbadge act">${r.type}</span></td>
-    <td class="amt-pos">${fmt(r.amt)}</td>
-    <td>${r.house||'-'}</td>
-    <td>${r.payer||'-'}</td>
-    <td>${r.note||'-'}</td>
-    <td><button class="tb d" onclick="deleteIncome(${S.income.indexOf(r)})">ลบ</button></td>
-  </tr>`).join('');
+  const list=filter?S.income.filter(r=>(r.type+(r.payer||'')+(r.house||'')+(r.note||'')).toLowerCase().includes(filter)):S.income;
+  const rows=list.map((r)=>{
+    const ri=S.income.indexOf(r);
+    return `<tr>
+      <td>${fmtDate(r.date)}</td>
+      <td><span class="sbadge act">${r.type}</span></td>
+      <td class="amt-pos">${fmt(r.amt)}</td>
+      <td>${r.house||'-'}</td>
+      <td>${r.payer||'-'}</td>
+      <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.note||'-'}</td>
+      <td style="white-space:nowrap">
+        <button class="tb" onclick="editIncome(${ri})">✏️ แก้ไข</button>
+        <button class="tb d" onclick="deleteIncome(${ri})">ลบ</button>
+      </td>
+    </tr>`;
+  }).join('');
   const tot=list.reduce((a,r)=>a+r.amt,0);
   return `
 <div class="pg-head">
@@ -1073,34 +1522,75 @@ function pageIncome(filter){
 //  EXPENSE PAGE
 // ───────────────────────────────
 function pageExpense(filter){
-  const list=filter?S.expense.filter(r=>(r.type+r.vendor+r.ref+r.note).toLowerCase().includes(filter)):S.expense;
-  const rows=list.map((r,i)=>`<tr>
-    <td>${fmtDate(r.date)}</td>
-    <td><span class="sbadge pend">${r.type}</span></td>
-    <td class="amt-neg">${fmt(r.amt)}</td>
-    <td>${r.vendor||'-'}</td>
-    <td>${r.ref||'-'}</td>
-    <td>${r.note||'-'}</td>
-    <td><button class="tb d" onclick="deleteExpense(${S.expense.indexOf(r)})">ลบ</button></td>
-  </tr>`).join('');
+  const list=filter?S.expense.filter(r=>(r.type+(r.vendor||'')+(r.ref||'')+(r.note||'')+(r.items||'')).toLowerCase().includes(filter)):S.expense;
+
+  const totPaid   = S.expense.filter(r=>!r.paystatus||r.paystatus==='paid').reduce((a,r)=>a+r.amt,0);
+  const totUnpaid = S.expense.filter(r=>r.paystatus==='unpaid').reduce((a,r)=>a+r.amt,0);
+  const totPending= S.expense.filter(r=>r.paystatus==='pending').reduce((a,r)=>a+r.amt,0);
+
+  const psIcon ={paid:'✅',unpaid:'⏳',pending:'🔄'};
+  const psLabel={paid:'ชำระแล้ว',unpaid:'ค้างชำระ',pending:'รออนุมัติ'};
+  const psCls  ={paid:'ps-paid',unpaid:'ps-unpaid',pending:'ps-pend'};
+
+  const rows=list.map((r)=>{
+    const ri=S.expense.indexOf(r);
+    const ps=r.paystatus||'paid';
+    const itemsShort=r.items?(r.items.split('\n').filter(Boolean).length+'รายการ'):'—';
+    return `<tr>
+      <td style="white-space:nowrap">${fmtDate(r.date)}</td>
+      <td><span class="sbadge pend">${r.type}</span></td>
+      <td class="amt-neg" style="font-weight:600">${fmt(r.amt)}</td>
+      <td><span class="ps-badge ${psCls[ps]}">${psIcon[ps]} ${psLabel[ps]}</span></td>
+      <td>${r.vendor||'-'}</td>
+      <td>${r.ref||'-'}</td>
+      <td style="max-width:100px">
+        ${r.items
+          ?`<button class="tb" style="font-size:10px" onclick="showItems(${ri})">📋 ${itemsShort}</button>`
+          :'—'}
+      </td>
+      <td style="max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--light);font-size:12px">${r.note||'—'}</td>
+      <td style="white-space:nowrap">
+        <button class="tb" onclick="editExpense(${ri})">✏️ แก้ไข</button>
+        <button class="tb d" onclick="deleteExpense(${ri})">ลบ</button>
+      </td>
+    </tr>`;
+  }).join('');
+
   const tot=list.reduce((a,r)=>a+r.amt,0);
   return `
 <div class="pg-head">
-  <div><div class="pg-title">📉 รายจ่าย</div><div class="pg-sub">รายการรายจ่ายทั้งหมด ${S.expense.length} รายการ</div></div>
+  <div><div class="pg-title">📉 รายจ่าย</div><div class="pg-sub">รายการทั้งหมด ${S.expense.length} รายการ</div></div>
   <button class="btn-pri" onclick="openM('mExpense')">+ เพิ่มรายจ่าย</button>
 </div>
-<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px">
-  <div class="scard"><div class="sic" style="background:#fef2f2">📉</div><div class="sv">${fmt(totExpense())}</div><div class="sl">รายจ่ายทั้งหมด</div></div>
-  <div class="scard"><div class="sic" style="background:#eff6ff">📋</div><div class="sv">${S.expense.length}</div><div class="sl">จำนวนรายการ</div></div>
-  <div class="scard"><div class="sic" style="background:#f5f3ff">📊</div><div class="sv">${totIncome()>0?((totExpense()/totIncome())*100).toFixed(1)+'%':'-'}</div><div class="sl">% ของรายรับ</div></div>
+
+<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:11px;margin-bottom:15px">
+  <div class="scard"><div class="sic" style="background:#fef2f2">📉</div><div class="sv" style="font-size:15px">${fmt(totExpense())}</div><div class="sl">รายจ่ายทั้งหมด</div></div>
+  <div class="scard"><div class="sic" style="background:#f0fdf4">✅</div><div class="sv" style="font-size:15px;color:var(--green)">${fmt(totPaid)}</div><div class="sl">ชำระแล้ว</div></div>
+  <div class="scard"><div class="sic" style="background:#fef2f2">⏳</div><div class="sv" style="font-size:15px;color:var(--red)">${fmt(totUnpaid)}</div><div class="sl">ค้างชำระ</div></div>
+  <div class="scard"><div class="sic" style="background:#fefce8">🔄</div><div class="sv" style="font-size:15px;color:var(--orange)">${fmt(totPending)}</div><div class="sl">รออนุมัติ</div></div>
+  <div class="scard"><div class="sic" style="background:#f5f3ff">📊</div><div class="sv" style="font-size:15px">${totIncome()>0?((totExpense()/totIncome())*100).toFixed(1)+'%':'—'}</div><div class="sl">% ของรายรับ</div></div>
 </div>
+
 <div class="card">
   ${list.length?`<div style="overflow-x:auto"><table class="ltbl">
-    <thead><tr><th>วันที่</th><th>ประเภท</th><th>จำนวนเงิน</th><th>ผู้รับเงิน</th><th>อ้างอิง</th><th>หมายเหตุ</th><th></th></tr></thead>
+    <thead><tr><th>วันที่</th><th>ประเภท</th><th>จำนวนเงิน</th><th>สถานะ</th><th>ผู้รับเงิน</th><th>อ้างอิง</th><th>รายการ</th><th>หมายเหตุ</th><th></th></tr></thead>
     <tbody>${rows}</tbody>
-    <tfoot><tr><td colspan="2" style="font-weight:600;padding:8px">รวมทั้งหมด</td><td class="amt-neg" style="font-weight:700">${fmt(tot)}</td><td colspan="4"></td></tr></tfoot>
+    <tfoot><tr>
+      <td colspan="2" style="font-weight:600;padding:8px">รวมทั้งหมด (${list.length} รายการ)</td>
+      <td class="amt-neg" style="font-weight:700">${fmt(tot)}</td>
+      <td colspan="6"></td>
+    </tr></tfoot>
   </table></div>`:
   `<div class="empty">ยังไม่มีรายจ่าย <button class="btn-sm" onclick="openM('mExpense')" style="margin:0 0 0 8px">+ เพิ่มรายจ่าย</button></div>`}
+</div>
+
+<!-- ITEMS POPUP -->
+<div class="mov" id="mItems">
+  <div class="modal" style="max-width:460px">
+    <div class="mhd"><div class="mttl">📋 รายการสินค้า/บริการ</div><button class="mcl" onclick="closeM('mItems')">✕</button></div>
+    <pre id="mItemsContent" style="font-family:'Sarabun',sans-serif;font-size:13px;color:var(--dark);white-space:pre-wrap;line-height:1.7;background:var(--bg);padding:14px;border-radius:8px;border:1px solid var(--border)"></pre>
+    <div class="mft"><button class="btn-sv" onclick="closeM('mItems')">ปิด</button></div>
+  </div>
 </div>`;
 }
 
@@ -1231,38 +1721,102 @@ function pageCashflow(){
 //  INVESTORS PAGE
 // ───────────────────────────────
 function pageInvestors(filter){
-  const list=filter?S.investors.filter(v=>(v.name+v.phone+v.email).toLowerCase().includes(filter)):S.investors;
-  const rows=list.map((v,i)=>{
+  const list=filter?S.investors.filter(v=>(v.name+(v.phone||'')+(v.email||'')).toLowerCase().includes(filter)):S.investors;
+  const prf=profit();
+  const totAmt=S.investors.reduce((a,v)=>a+(v.amt||0),0);
+  const totShare=S.investors.reduce((a,v)=>a+(v.share||0),0);
+  const remainShare=Math.max(0,100-totShare);
+
+  // investor detail rows
+  const rows=list.map((v)=>{
     const ri=S.investors.indexOf(v);
+    const sh=v.share||0;
+    const myPrf=prf*(sh/100);
+    const roi=v.amt>0?((myPrf/v.amt)*100).toFixed(1):'-';
     return `<tr>
-      <td><strong>${v.name}</strong></td>
-      <td>${v.phone||'-'}</td>
-      <td>${v.email||'-'}</td>
+      <td>
+        <div style="font-weight:600">${v.name}</div>
+        <div style="font-size:11px;color:var(--light)">${v.phone||''} ${v.email?'· '+v.email:''}</div>
+      </td>
       <td class="amt-pos">${fmt(v.amt||0)}</td>
-      <td>${fmtDate(v.date)||'-'}</td>
-      <td>${v.note||'-'}</td>
+      <td style="text-align:center">
+        <div style="font-weight:700;font-size:15px;color:var(--primary)">${sh}%</div>
+        <div style="height:5px;background:#e5e7eb;border-radius:3px;margin-top:3px;width:60px">
+          <div style="height:100%;width:${Math.min(sh,100)}%;background:var(--primary);border-radius:3px"></div>
+        </div>
+      </td>
+      <td class="${myPrf>=0?'amt-pos':'amt-neg'}" style="font-weight:700">${fmt(Math.round(myPrf))}</td>
+      <td style="text-align:center;font-weight:600;color:${parseFloat(roi)>0?'var(--green)':'var(--mid)'}">${roi!=='-'?roi+'%':'-'}</td>
+      <td style="font-size:11px;color:var(--light)">${fmtDate(v.date)||'-'}</td>
       <td style="white-space:nowrap">
-        <button class="tb" onclick="editInvestor(${ri})">แก้ไข</button>
+        <button class="tb" onclick="editInvestor(${ri})">✏️ แก้ไข</button>
         <button class="tb d" onclick="deleteInvestor(${ri})">ลบ</button>
       </td>
     </tr>`;
   }).join('');
-  const tot=S.investors.reduce((a,v)=>a+(v.amt||0),0);
+
+  // profit share visual bars
+  const bars=S.investors.map((v,i)=>{
+    const sh=v.share||0;
+    const colors=['#6b5ce7','#22c55e','#f97316','#3b82f6','#ef4444','#eab308','#8b5cf6','#06b6d4'];
+    const col=colors[i%colors.length];
+    return sh>0?`<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+      <div style="width:12px;height:12px;border-radius:3px;background:${col};flex-shrink:0"></div>
+      <div style="flex:1;font-size:12px">${v.name}</div>
+      <div style="width:${Math.max(sh,1)}%;max-width:60%;height:18px;background:${col};border-radius:4px;opacity:.8"></div>
+      <div style="font-size:12px;font-weight:600;min-width:38px;text-align:right">${sh}%</div>
+    </div>`:'';
+  }).join('');
+
   return `
 <div class="pg-head">
-  <div><div class="pg-title">👤 นักลงทุน</div><div class="pg-sub">ทั้งหมด ${S.investors.length} ราย</div></div>
+  <div><div class="pg-title">👤 นักลงทุน & ผลตอบแทน</div><div class="pg-sub">ทั้งหมด ${S.investors.length} ราย · สัดส่วนรวม ${totShare.toFixed(2)}%</div></div>
   <button class="btn-pri" onclick="openM('mInvestor')">+ เพิ่มนักลงทุน</button>
 </div>
-<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px;max-width:400px">
+
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px">
   <div class="scard"><div class="sic" style="background:#eff6ff">👥</div><div class="sv">${S.investors.length}</div><div class="sl">จำนวนนักลงทุน</div></div>
-  <div class="scard"><div class="sic" style="background:#f0fdf4">💰</div><div class="sv" style="font-size:15px">${fmt(tot)}</div><div class="sl">มูลค่าการลงทุนรวม</div></div>
+  <div class="scard"><div class="sic" style="background:#f0fdf4">💰</div><div class="sv" style="font-size:14px">${fmt(totAmt)}</div><div class="sl">มูลค่าลงทุนรวม</div></div>
+  <div class="scard"><div class="sic" style="background:${prf>=0?'#f0fdf4':'#fef2f2'}">📊</div><div class="sv" style="font-size:14px;color:${prf>=0?'var(--green)':'var(--red)'}">${fmt(prf)}</div><div class="sl">กำไรสุทธิโครงการ</div></div>
+  <div class="scard"><div class="sic" style="background:#f5f3ff">🔓</div><div class="sv" style="color:${remainShare<10?'var(--red)':'var(--primary)'}">${remainShare.toFixed(2)}%</div><div class="sl">สัดส่วนคงเหลือ</div></div>
 </div>
-<div class="card">
-  ${list.length?`<div style="overflow-x:auto"><table class="ltbl">
-    <thead><tr><th>ชื่อ-นามสกุล</th><th>เบอร์โทร</th><th>อีเมล</th><th>มูลค่าลงทุน</th><th>วันที่</th><th>หมายเหตุ</th><th></th></tr></thead>
-    <tbody>${rows}</tbody>
-  </table></div>`:
-  `<div class="empty">ยังไม่มีข้อมูลนักลงทุน <button class="btn-sm" onclick="openM('mInvestor')" style="margin:0 0 0 8px">+ เพิ่มนักลงทุน</button></div>`}
+
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px">
+  <div class="card">
+    <div style="font-size:13.5px;font-weight:600;margin-bottom:12px">📋 รายละเอียดนักลงทุน & ผลตอบแทน</div>
+    ${list.length?`<div style="overflow-x:auto"><table class="ltbl">
+      <thead><tr><th>นักลงทุน</th><th>มูลค่าลงทุน</th><th style="text-align:center">สัดส่วน %</th><th>กำไรส่วนแบ่ง</th><th style="text-align:center">ROI</th><th>วันที่</th><th></th></tr></thead>
+      <tbody>${rows}</tbody>
+      <tfoot>
+        <tr style="border-top:2px solid var(--border)">
+          <td style="font-weight:700;padding:8px">รวม</td>
+          <td class="amt-pos" style="font-weight:700">${fmt(totAmt)}</td>
+          <td style="text-align:center;font-weight:700;color:var(--primary)">${totShare.toFixed(2)}%</td>
+          <td class="${prf>=0?'amt-pos':'amt-neg'}" style="font-weight:700">${fmt(Math.round(prf*(totShare/100)))}</td>
+          <td colspan="3"></td>
+        </tr>
+      </tfoot>
+    </table></div>`:
+    `<div class="empty">ยังไม่มีข้อมูลนักลงทุน <button class="btn-sm" onclick="openM('mInvestor')" style="margin:0 0 0 8px">+ เพิ่มนักลงทุน</button></div>`}
+  </div>
+
+  <div class="card">
+    <div style="font-size:13.5px;font-weight:600;margin-bottom:14px">🥧 สัดส่วนการถือหุ้น</div>
+    ${S.investors.filter(v=>v.share>0).length?bars:'<div class="empty">ยังไม่มีการกำหนดสัดส่วน</div>'}
+    ${remainShare>0?`<div style="display:flex;align-items:center;gap:8px;margin-top:6px;padding-top:8px;border-top:1px solid var(--border)">
+      <div style="width:12px;height:12px;border-radius:3px;background:#e5e7eb;flex-shrink:0"></div>
+      <div style="flex:1;font-size:12px;color:var(--light)">คงเหลือ (ยังไม่แบ่ง)</div>
+      <div style="font-size:12px;font-weight:600;color:var(--light)">${remainShare.toFixed(2)}%</div>
+    </div>`:''}
+    <div style="margin-top:14px;padding:10px;background:#f5f3ff;border-radius:8px">
+      <div style="font-size:11px;font-weight:600;color:var(--primary);margin-bottom:6px">💡 สรุปการแบ่งกำไร</div>
+      <div style="font-size:12px;color:var(--mid);line-height:1.7">
+        กำไรสุทธิโครงการ: <strong style="color:${prf>=0?'var(--green)':'var(--red)'}">${fmt(prf)}</strong><br>
+        แบ่งให้นักลงทุนรวม (${totShare.toFixed(1)}%): <strong>${fmt(Math.round(prf*(totShare/100)))}</strong><br>
+        คงเหลือ (${remainShare.toFixed(1)}%): <strong>${fmt(Math.round(prf*(remainShare/100)))}</strong>
+      </div>
+    </div>
+  </div>
 </div>`;
 }
 
@@ -1321,31 +1875,95 @@ function pageReports(){
 //  SETTINGS PAGE
 // ───────────────────────────────
 function pageSettings(){
+  const now = new Date();
+  const backupTs = localStorage.getItem('pm_last_backup') || '—';
   return `
-<div class="pg-head"><div><div class="pg-title">⚙️ ตั้งค่า</div></div></div>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:700px">
-  <div class="card">
-    <div class="ctitle"><span class="ctitle-l">🏗️ ข้อมูลโครงการ</span></div>
-    <div class="fgrp" style="margin-bottom:12px"><label>ชื่อโครงการ</label><input type="text" id="s-proj" value="${S.proj}" placeholder="ชื่อโครงการ"></div>
-    <button class="btn-sv" onclick="const v=document.getElementById('s-proj').value.trim();if(!v)return;S.proj=v;document.getElementById('projName').textContent=v;save();toast('บันทึกชื่อโครงการแล้ว')">💾 บันทึก</button>
-  </div>
-  <div class="card">
-    <div class="ctitle"><span class="ctitle-l">🗑️ จัดการข้อมูล</span></div>
-    <p style="font-size:12.5px;color:var(--mid);margin-bottom:12px;line-height:1.5">ล้างข้อมูลทั้งหมดและเริ่มต้นใหม่ การกระทำนี้ไม่สามารถยกเลิกได้</p>
-    <button class="btn-dng" onclick="openM('mReset')">🗑️ ล้างข้อมูลทั้งหมด</button>
-  </div>
+<div class="pg-head"><div><div class="pg-title">⚙️ ตั้งค่า</div><div class="pg-sub">จัดการโครงการและข้อมูลระบบ</div></div></div>
+
+<!-- hidden file input for restore -->
+<input type="file" id="restore-file-input" accept=".json" style="display:none" onchange="handleRestoreFile(event)">
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:760px">
+
+  <!-- ── ข้อมูลโครงการ ── -->
   <div class="card" style="grid-column:span 2">
+    <div class="ctitle"><span class="ctitle-l">🏗️ ข้อมูลโครงการ</span></div>
+    <div class="fg">
+      <div class="fgrp">
+        <label>ชื่อโครงการ</label>
+        <input type="text" id="s-proj" value="${S.proj}" placeholder="ชื่อโครงการ">
+      </div>
+      <div class="fgrp s2">
+        <label>มูลค่าโครงการทั้งหมด (บาท) <span style="color:var(--light);font-weight:400">— แสดงผลใน Dashboard</span></label>
+        <div class="pfx"><span>฿</span><input type="number" id="s-total" value="${S.kpi.total}" placeholder="30000000" min="0"></div>
+      </div>
+    </div>
+    <button class="btn-sv" style="margin-top:4px" onclick="saveProjectSettings()">💾 บันทึกข้อมูลโครงการ</button>
+  </div>
+
+  <!-- ── Backup ── -->
+  <div class="card">
+    <div class="ctitle"><span class="ctitle-l">📦 Backup ข้อมูล</span></div>
+    <p style="font-size:12.5px;color:var(--mid);line-height:1.6;margin-bottom:12px">
+      ดาวน์โหลดข้อมูลทั้งหมดเป็นไฟล์ <code style="background:var(--bg);padding:1px 5px;border-radius:4px">.json</code> เก็บไว้เป็นสำรองข้อมูล<br>
+      <span style="font-size:11px;color:var(--light)">Backup ล่าสุด: ${backupTs}</span>
+    </p>
+    <div style="background:var(--bg);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:12px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;color:var(--mid)">
+        <div>📈 รายรับ: <strong>${S.income.length} รายการ</strong></div>
+        <div>📉 รายจ่าย: <strong>${S.expense.length} รายการ</strong></div>
+        <div>🏠 บ้าน: <strong>${S.houses.length} หลัง</strong></div>
+        <div>📋 งาน: <strong>${S.tasks.length} งาน</strong></div>
+        <div>👤 นักลงทุน: <strong>${S.investors.length} ราย</strong></div>
+        <div>🔔 กิจกรรม: <strong>${S.activities.length} รายการ</strong></div>
+      </div>
+    </div>
+    <button class="btn-sv" style="width:100%" onclick="backupData()">⬇️ ดาวน์โหลด Backup</button>
+  </div>
+
+  <!-- ── Restore ── -->
+  <div class="card">
+    <div class="ctitle"><span class="ctitle-l">📂 Restore ข้อมูล</span></div>
+    <p style="font-size:12.5px;color:var(--mid);line-height:1.6;margin-bottom:12px">
+      นำเข้าไฟล์ Backup <code style="background:var(--bg);padding:1px 5px;border-radius:4px">.json</code> เพื่อคืนค่าข้อมูลกลับสู่ระบบ<br>
+      <span style="font-size:11px;color:var(--red)">⚠️ ข้อมูลปัจจุบันจะถูกแทนที่ด้วยข้อมูลจากไฟล์</span>
+    </p>
+    <div id="restore-drop-zone"
+      style="border:2px dashed var(--border);border-radius:10px;padding:24px;text-align:center;cursor:pointer;margin-bottom:12px;transition:border-color .2s"
+      onclick="triggerRestore()"
+      ondragover="event.preventDefault();this.style.borderColor='var(--primary)'"
+      ondragleave="this.style.borderColor='var(--border)'"
+      ondrop="event.preventDefault();this.style.borderColor='var(--border)';handleDropRestore(event)">
+      <div style="font-size:28px;margin-bottom:6px">📂</div>
+      <div style="font-size:13px;font-weight:600;color:var(--mid)">คลิกหรือลากไฟล์มาวาง</div>
+      <div style="font-size:11px;color:var(--light);margin-top:3px">รองรับเฉพาะไฟล์ .json</div>
+    </div>
+    <button class="btn-ol" style="width:100%" onclick="triggerRestore()">📂 เลือกไฟล์ Backup</button>
+  </div>
+
+  <!-- ── ล้างข้อมูล ── -->
+  <div class="card">
+    <div class="ctitle"><span class="ctitle-l">🗑️ ล้างข้อมูลทั้งหมด</span></div>
+    <p style="font-size:12.5px;color:var(--mid);line-height:1.6;margin-bottom:12px">
+      ล้างข้อมูลทั้งหมดและเริ่มต้นใหม่<br>
+      <strong style="color:var(--red)">⚠️ ต้องใส่รหัสยืนยัน</strong> และไม่สามารถยกเลิกได้<br>
+      <span style="font-size:11px;color:var(--light)">แนะนำให้ Backup ข้อมูลก่อนทุกครั้ง</span>
+    </p>
+    <button class="btn-dng" style="width:100%" onclick="openM('mReset')">🗑️ ล้างข้อมูลทั้งหมด...</button>
+  </div>
+
+  <!-- ── เกี่ยวกับระบบ ── -->
+  <div class="card">
     <div class="ctitle"><span class="ctitle-l">ℹ️ เกี่ยวกับระบบ</span></div>
     <table class="ltbl">
-      <tr><td>ระบบ</td><td>PropManager Pro v3 Enterprise</td></tr>
-      <tr><td>ข้อมูลรายรับ</td><td>${S.income.length} รายการ</td></tr>
-      <tr><td>ข้อมูลรายจ่าย</td><td>${S.expense.length} รายการ</td></tr>
-      <tr><td>บ้าน</td><td>${S.houses.length} หลัง</td></tr>
-      <tr><td>งาน</td><td>${S.tasks.length} งาน</td></tr>
-      <tr><td>นักลงทุน</td><td>${S.investors.length} ราย</td></tr>
-      <tr><td>บันทึกข้อมูลใน</td><td>Browser (localStorage)</td></tr>
+      <tr><td>ระบบ</td><td><strong>PropManager Pro v3</strong></td></tr>
+      <tr><td>แพ็กเกจ</td><td>Enterprise</td></tr>
+      <tr><td>หมดอายุ</td><td>31/12/2026</td></tr>
+      <tr><td>บันทึกข้อมูลใน</td><td>Browser localStorage</td></tr>
+      <tr><td>เวอร์ชันข้อมูล</td><td>v2</td></tr>
     </table>
   </div>
+
 </div>`;
 }
 
@@ -1353,6 +1971,24 @@ function pageSettings(){
 //  OTHER ACTIONS
 // ═══════════════════════════════
 function refreshData(){ renderPage(); toast('อัปเดตข้อมูลเรียบร้อยแล้ว'); }
+
+function saveProjectSettings(){
+  const name = document.getElementById('s-proj').value.trim();
+  const total = parseFloat(document.getElementById('s-total').value);
+  if(!name) return toast('กรุณาระบุชื่อโครงการ','err');
+  if(!total || total <= 0) return toast('กรุณาระบุมูลค่าโครงการ','err');
+  S.proj = name;
+  S.kpi.total = total;
+  document.getElementById('projName').textContent = name;
+  save(); renderPage(); toast('💾 บันทึกข้อมูลโครงการเรียบร้อยแล้ว');
+}
+
+function handleDropRestore(event){
+  const file = event.dataTransfer.files[0];
+  if(!file) return;
+  const fakeEvt = { target:{ files:[file], value:'' } };
+  handleRestoreFile(fakeEvt);
+}
 
 // Keyboard shortcut Ctrl+K → focus search
 document.addEventListener('keydown',e=>{
